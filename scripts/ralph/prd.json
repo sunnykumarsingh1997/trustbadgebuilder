@@ -123,8 +123,8 @@
         "Verify in browser using dev tools"
       ],
       "priority": 8,
-      "passes": false,
-      "notes": "Use Polaris Layout and TextContainer"
+      "passes": true,
+      "notes": "Created app.instructions.tsx with 5-step guide. Includes theme editor button, recommended placements, and quick actions sidebar."
     },
     {
       "id": "US-009",

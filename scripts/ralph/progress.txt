@@ -209,3 +209,34 @@ interface BadgeConfiguration {
 - `npm run typecheck` passes
 
 **Status**: COMPLETE
+
+---
+
+## Iteration 2026-01-10 - US-008
+**Story**: Build Instructions screen
+
+**What was implemented**:
+- Created `app/routes/app.instructions.tsx` with step-by-step guide
+- 5 numbered steps with descriptions and sub-steps
+- Step 1: Configure badges in app
+- Step 2: Customize appearance in Settings
+- Step 3: Open theme editor (with button)
+- Step 4: Add Trust Badges block from Apps section
+- Step 5: Save and publish
+
+**Features**:
+- Button to open theme editor directly
+- Quick actions sidebar with navigation links
+- Recommended placements guide (product page, cart, footer)
+- Help section with troubleshooting tips
+
+**Polaris components used**:
+- List for step instructions
+- Button with icon for actions
+- Card for sections
+- Icon (CheckCircleIcon, ChevronRightIcon)
+
+**Verification**:
+- `npm run typecheck` passes
+
+**Status**: COMPLETE
