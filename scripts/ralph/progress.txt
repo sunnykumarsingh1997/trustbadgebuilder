@@ -87,3 +87,29 @@
 - `npm run typecheck` passes
 
 **Status**: COMPLETE
+
+---
+
+## Iteration 2026-01-10 - US-004
+**Story**: Create badge SVG assets
+
+**What was implemented**:
+- Created 20 SVG icons in `extensions/trust-badges/assets/badge-icons/`
+- Payment icons (11): visa, mastercard, amex, discover, paypal, apple-pay, google-pay, shop-pay, klarna, afterpay, affirm
+- Trust seals (3): secure-checkout, ssl-secure, secure-payment
+- Guarantee badges (6): money-back-30, money-back-60, money-back-90, free-shipping, free-returns, satisfaction-guaranteed
+
+**Directory structure**:
+```
+extensions/trust-badges/assets/badge-icons/
+  payment/    - 11 payment method icons
+  trust/      - 3 trust seal icons
+  guarantee/  - 6 guarantee badge icons
+```
+
+**Design notes**:
+- Payment icons: Card-style (48x32) with brand colors
+- Trust/Guarantee badges: Circular style (48x48) with distinct colors per type
+- All SVGs optimized, no external dependencies
+
+**Status**: COMPLETE
