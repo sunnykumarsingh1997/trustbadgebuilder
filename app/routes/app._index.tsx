@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import type { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
+import type { LoaderFunctionArgs } from "@remix-run/node";
 import { json } from "@remix-run/node";
 import { useFetcher, useLoaderData } from "@remix-run/react";
 import {
@@ -7,7 +7,6 @@ import {
   Layout,
   Text,
   Card,
-  Button,
   BlockStack,
   InlineStack,
   InlineGrid,
@@ -24,40 +23,61 @@ import {
   getBadgesByCategory,
   type Badge,
 } from "../data/badges";
-
-interface BadgeConfig {
-  enabledBadges: string[];
-}
+import type { BadgeConfiguration } from "./api.badges";
+import type { action as badgesAction } from "./api.badges";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
-  await authenticate.admin(request);
+  const { admin } = await authenticate.admin(request);
 
-  // For now, return empty config - will be stored in metafields later (US-006)
-  const config: BadgeConfig = {
-    enabledBadges: [],
-  };
+  // Fetch configuration from metafields via GraphQL
+  try {
+    const response = await admin.graphql(
+      `#graphql
+        query GetBadgeConfig {
+          currentAppInstallation {
+            metafields(first: 10, namespace: "trust-badge-builder") {
+              edges {
+                node {
+                  key
+                  value
+                }
+              }
+            }
+          }
+        }
+      `,
+    );
 
-  return json({
-    badges: allBadges,
-    categories: badgeCategories,
-    config,
-  });
-};
+    const responseJson = await response.json();
+    const metafields =
+      responseJson.data?.currentAppInstallation?.metafields?.edges || [];
 
-export const action = async ({ request }: ActionFunctionArgs) => {
-  await authenticate.admin(request);
+    let enabledBadges: string[] = [];
 
-  const formData = await request.formData();
-  const enabledBadges = formData.get("enabledBadges") as string;
+    for (const edge of metafields) {
+      const { key, value } = edge.node;
+      if (key === "enabled_badges") {
+        try {
+          enabledBadges = JSON.parse(value);
+        } catch {
+          enabledBadges = [];
+        }
+      }
+    }
 
-  // Parse the enabled badges
-  const badgeIds = enabledBadges ? JSON.parse(enabledBadges) : [];
-
-  // For now, just return success - will save to metafields in US-006
-  return json({
-    success: true,
-    enabledBadges: badgeIds,
-  });
+    return json({
+      badges: allBadges,
+      categories: badgeCategories,
+      config: { enabledBadges },
+    });
+  } catch (error) {
+    console.error("Error loading config:", error);
+    return json({
+      badges: allBadges,
+      categories: badgeCategories,
+      config: { enabledBadges: [] },
+    });
+  }
 };
 
 function BadgeItem({
@@ -190,7 +210,7 @@ function BadgeCategory({
 
 export default function Index() {
   const { badges, categories, config } = useLoaderData<typeof loader>();
-  const fetcher = useFetcher<typeof action>();
+  const fetcher = useFetcher<typeof badgesAction>();
   const shopify = useAppBridge();
 
   const [enabledBadges, setEnabledBadges] = useState<string[]>(
@@ -202,7 +222,7 @@ export default function Index() {
 
   // Show toast on successful save
   useEffect(() => {
-    if (fetcher.data?.success) {
+    if (fetcher.data && "success" in fetcher.data && fetcher.data.success) {
       shopify.toast.show("Badge settings saved");
       setHasChanges(false);
     }
@@ -222,7 +242,7 @@ export default function Index() {
   const handleSave = useCallback(() => {
     fetcher.submit(
       { enabledBadges: JSON.stringify(enabledBadges) },
-      { method: "POST" },
+      { method: "POST", action: "/api/badges" },
     );
   }, [fetcher, enabledBadges]);
 

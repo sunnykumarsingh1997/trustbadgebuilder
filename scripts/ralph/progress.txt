@@ -143,3 +143,38 @@ extensions/trust-badges/assets/badge-icons/
 - `npm run typecheck` passes
 
 **Status**: COMPLETE
+
+---
+
+## Iteration 2026-01-10 - US-006
+**Story**: Implement badge configuration metafield storage
+
+**What was implemented**:
+- Created `app/routes/api.badges.tsx` API route
+- GET /api/badges returns current configuration from metafields
+- POST /api/badges saves configuration to app-owned metafields
+- Uses `trust-badge-builder` namespace
+- Stores `enabled_badges` (JSON array) and `settings` (JSON object)
+- Updated dashboard to load config from metafields on mount
+- Updated save action to POST to /api/badges
+
+**GraphQL operations**:
+- `currentAppInstallation.metafields` query for reading
+- `metafieldsSet` mutation with `ownerId: gid://shopify/CurrentAppInstallation/1`
+
+**Data structure**:
+```typescript
+interface BadgeConfiguration {
+  enabledBadges: string[];
+  settings: {
+    size: "small" | "medium" | "large";
+    alignment: "left" | "center" | "right";
+    spacing: number;
+  };
+}
+```
+
+**Verification**:
+- `npm run typecheck` passes
+
+**Status**: COMPLETE
