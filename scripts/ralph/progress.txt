@@ -6,10 +6,34 @@
 - **PM**: Sunny Kumar Singh
 
 ## Codebase Patterns
-(Ralph will update this section with discovered patterns)
+- **Framework**: Remix with Shopify App Bridge
+- **UI**: Polaris components (@shopify/polaris v12)
+- **Database**: Prisma with SQLite for sessions
+- **Routing**: File-based routes in app/routes/
+- **Auth**: OAuth handled by @shopify/shopify-app-remix
+- **Build**: Vite + TypeScript
 
 ## Learnings
 (Ralph will append learnings after each iteration)
 
 ## Gotchas
-(Ralph will note any issues discovered during implementation)
+- The `npm init @shopify/app@latest` command requires interactive input even with flags
+- Workaround: Clone directly from GitHub `shopify-app-template-remix` repo
+- Global ESLint config in user home directory may conflict with project config
+
+---
+
+## Iteration 2026-01-10 - US-001
+**Story**: Initialize Shopify app with Remix template
+
+**What was implemented**:
+- Cloned Shopify Remix template from GitHub
+- Configured shopify.app.toml with correct scopes (read_themes, write_own_merchant_installed_app_data)
+- Updated package.json with app name and added typecheck script
+- All dependencies installed successfully
+
+**Verification**:
+- `npm run typecheck` passes
+- Project structure follows standard Shopify Remix template
+
+**Status**: COMPLETE
