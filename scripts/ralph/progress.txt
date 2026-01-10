@@ -60,3 +60,30 @@
 - All authentication components present and configured
 
 **Status**: COMPLETE (provided by template)
+
+---
+
+## Iteration 2026-01-10 - US-003
+**Story**: Create badge library data structure
+
+**What was implemented**:
+- Created `app/data/badges.ts` with TypeScript types and badge definitions
+- Payment icons: Visa, Mastercard, Amex, Discover, PayPal, Apple Pay, Google Pay, Shop Pay, Klarna, Afterpay, Affirm (11 badges)
+- Trust seals: Secure Checkout, SSL Secure, 100% Secure Payment (3 badges)
+- Guarantee badges: Money-Back (30/60/90 day), Free Shipping, Free Returns, Satisfaction Guaranteed (6 badges)
+- Total: 20 badges across 3 categories
+
+**Data structure**:
+- `Badge` interface with id, name, category, iconPath, planRestriction, description
+- `BadgeCategory` type: payment | trust | guarantee
+- `PlanRestriction` type: free | starter | pro | enterprise
+- Helper functions: getBadgesByCategory, getBadgeById, getFreeBadges, getBadgesForPlan
+
+**Plan restrictions**:
+- Free: 5 payment icons, all trust seals, 4 guarantee badges
+- Starter+: All badges unlocked
+
+**Verification**:
+- `npm run typecheck` passes
+
+**Status**: COMPLETE
