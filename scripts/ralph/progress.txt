@@ -178,3 +178,34 @@ interface BadgeConfiguration {
 - `npm run typecheck` passes
 
 **Status**: COMPLETE
+
+---
+
+## Iteration 2026-01-10 - US-007
+**Story**: Build Settings screen
+
+**What was implemented**:
+- Created `app/routes/app.settings.tsx` settings page
+- Badge size selector (Small 32px / Medium 48px / Large 64px)
+- Alignment selector (Left / Center / Right) - gated for free users
+- Spacing slider (0-32px) - gated for free users
+- Visual size preview
+- Settings summary sidebar
+- Current plan display with upgrade prompts
+- Save button with toast confirmation
+
+**Plan gating**:
+- Free users see "Starter Plan" badge on gated features
+- Disabled controls with info banners for upgrade prompts
+- Toast message when trying to change gated settings
+
+**Polaris components used**:
+- Select for size and alignment
+- RangeSlider for spacing
+- Badge for plan indicators
+- Banner for upgrade prompts
+
+**Verification**:
+- `npm run typecheck` passes
+
+**Status**: COMPLETE
