@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(unzip:*)",
+      "Bash(./scripts/ralph/ralph.sh)",
+      "Bash(choco install:*)",
+      "Bash(scoop install:*)",
+      "Bash(curl:*)",
+      "Bash(chmod:*)",
+      "Bash(PATH=\"./scripts:$PATH\" ./scripts/ralph/ralph.sh:*)",
+      "Bash(git checkout:*)",
+      "Bash(npm init:*)",
+      "Bash(git clone:*)",
+      "Bash(npm install:*)",
+      "Bash(npm run typecheck:*)",
+      "Bash(npm run lint:*)",
+      "Bash(git add:*)"
+    ]
+  }
+}

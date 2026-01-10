@@ -1,0 +1,313 @@
+{
+  "project": "Trust Badge Builder",
+  "branchName": "ralph/trust-badge-builder",
+  "description": "Trust Badge Builder - Shopify app for adding trust badges, payment icons, and guarantee seals to increase buyer confidence",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Initialize Shopify app with Remix template",
+      "description": "As a developer, I need to scaffold the base Shopify app using the official Remix template.",
+      "acceptanceCriteria": [
+        "Create new Shopify app using 'npm init @shopify/app@latest'",
+        "Configure app.toml with correct scopes: read_themes, write_own_merchant_installed_app_data",
+        "App starts locally without errors",
+        "npm run typecheck passes"
+      ],
+      "priority": 1,
+      "passes": false,
+      "notes": "Use Remix template for embedded app experience"
+    },
+    {
+      "id": "US-002",
+      "title": "Set up OAuth and session token authentication",
+      "description": "As a developer, I need proper OAuth 2.0 flow and session token authentication for embedded app.",
+      "acceptanceCriteria": [
+        "OAuth flow completes successfully on install",
+        "Session tokens work for authenticated API requests",
+        "App opens embedded in Shopify admin after install",
+        "npm run typecheck passes"
+      ],
+      "priority": 2,
+      "passes": false,
+      "notes": "Follow Shopify's authentication best practices"
+    },
+    {
+      "id": "US-003",
+      "title": "Create badge library data structure",
+      "description": "As a developer, I need to define the badge categories and items with their metadata.",
+      "acceptanceCriteria": [
+        "Create badges.ts with all badge definitions",
+        "Payment icons: Visa, Mastercard, Amex, Discover, PayPal, Apple Pay, Google Pay, Shop Pay, Klarna, Afterpay, Affirm",
+        "Trust seals: Secure Checkout, SSL Secure, 100% Secure Payment",
+        "Guarantee badges: Money-Back (30/60/90 day), Free Shipping, Free Returns, Satisfaction Guaranteed",
+        "Each badge has: id, name, category, icon/svg path, plan restriction",
+        "npm run typecheck passes"
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": "Use SVG icons for scalability"
+    },
+    {
+      "id": "US-004",
+      "title": "Create badge SVG assets",
+      "description": "As a developer, I need SVG icons for all trust badges.",
+      "acceptanceCriteria": [
+        "Create SVG files for all payment icons",
+        "Create SVG files for all trust seals",
+        "Create SVG files for all guarantee badges",
+        "All SVGs are optimized and consistent in style",
+        "Assets stored in extensions/trust-badges/assets/badge-icons/"
+      ],
+      "priority": 4,
+      "passes": false,
+      "notes": "Use licensed/free icons for payment providers"
+    },
+    {
+      "id": "US-005",
+      "title": "Build Dashboard/Badge Selection screen",
+      "description": "As a merchant, I want to select from pre-built trust badges and toggle them on/off.",
+      "acceptanceCriteria": [
+        "Display all badge categories in a grid layout using Polaris",
+        "Each badge has a toggle switch (on/off)",
+        "Visual preview of each badge displayed",
+        "Save button with toast confirmation",
+        "npm run typecheck passes",
+        "Verify in browser using dev tools"
+      ],
+      "priority": 5,
+      "passes": false,
+      "notes": "Use Polaris Card, Grid, and Switch components"
+    },
+    {
+      "id": "US-006",
+      "title": "Implement badge configuration metafield storage",
+      "description": "As a developer, I need to save badge settings to app-owned metafields.",
+      "acceptanceCriteria": [
+        "Create metafield namespace for app: trust-badge-builder",
+        "Save enabled_badges array to metafields",
+        "Save settings (size, alignment, spacing) to metafields",
+        "Settings persist after page refresh",
+        "GET /api/badges returns current configuration",
+        "POST /api/badges saves configuration",
+        "npm run typecheck passes"
+      ],
+      "priority": 6,
+      "passes": false,
+      "notes": "Use write_own_merchant_installed_app_data scope"
+    },
+    {
+      "id": "US-007",
+      "title": "Build Settings screen",
+      "description": "As a merchant, I want to customize badge size and alignment.",
+      "acceptanceCriteria": [
+        "Badge size selector: Small / Medium / Large presets",
+        "Alignment options: Left / Center / Right (show upgrade prompt for free users)",
+        "Spacing slider (show upgrade prompt for free users)",
+        "Settings save with toast confirmation",
+        "npm run typecheck passes",
+        "Verify in browser using dev tools"
+      ],
+      "priority": 7,
+      "passes": false,
+      "notes": "Use Polaris Select and RangeSlider components"
+    },
+    {
+      "id": "US-008",
+      "title": "Build Instructions screen",
+      "description": "As a merchant, I want step-by-step instructions to add badges via theme editor.",
+      "acceptanceCriteria": [
+        "Step-by-step guide displayed clearly",
+        "Link to open theme editor directly using App Bridge",
+        "Instructions include screenshots/visuals if possible",
+        "npm run typecheck passes",
+        "Verify in browser using dev tools"
+      ],
+      "priority": 8,
+      "passes": false,
+      "notes": "Use Polaris Layout and TextContainer"
+    },
+    {
+      "id": "US-009",
+      "title": "Create Theme App Extension structure",
+      "description": "As a developer, I need to create the Theme App Extension for storefront rendering.",
+      "acceptanceCriteria": [
+        "Create extensions/trust-badges/ directory structure",
+        "Create blocks/badge-block.liquid",
+        "Create assets/badges.css",
+        "Create locales/en.default.json",
+        "Extension registers in shopify.app.toml",
+        "npm run shopify app deploy succeeds"
+      ],
+      "priority": 9,
+      "passes": false,
+      "notes": "Follow OS 2.0 Theme App Extension guidelines"
+    },
+    {
+      "id": "US-010",
+      "title": "Implement badge-block.liquid rendering",
+      "description": "As a merchant, I want badges to display on my storefront via theme editor.",
+      "acceptanceCriteria": [
+        "Badge block reads configuration from app metafields",
+        "Enabled badges render with correct icons",
+        "Size settings (small/medium/large) apply correctly",
+        "Alignment settings apply correctly",
+        "Spacing settings apply correctly",
+        "Badges are responsive on mobile devices",
+        "No console errors on storefront"
+      ],
+      "priority": 10,
+      "passes": false,
+      "notes": "Use Liquid to fetch metafield data"
+    },
+    {
+      "id": "US-011",
+      "title": "Test Theme App Extension on Dawn theme",
+      "description": "As a developer, I need to verify badges work on the default Dawn theme.",
+      "acceptanceCriteria": [
+        "App block appears in theme editor under Apps section",
+        "Badges render correctly on product page",
+        "Badges render correctly on cart page",
+        "Badges render correctly in footer",
+        "Mobile responsive (test on iOS Safari, Android Chrome)",
+        "No console errors",
+        "Works on Dawn theme (default OS 2.0)"
+      ],
+      "priority": 11,
+      "passes": false,
+      "notes": "Test on development store with Dawn theme"
+    },
+    {
+      "id": "US-012",
+      "title": "Implement GDPR webhooks",
+      "description": "As a developer, I need to implement GDPR compliance webhooks.",
+      "acceptanceCriteria": [
+        "POST /webhooks/gdpr/customers/data_request returns 200",
+        "POST /webhooks/gdpr/customers/redact returns 200",
+        "POST /webhooks/gdpr/shop/redact returns 200 and deletes shop metafields",
+        "Webhooks are registered in app configuration",
+        "npm run typecheck passes"
+      ],
+      "priority": 12,
+      "passes": false,
+      "notes": "App stores no customer data, return confirmations only"
+    },
+    {
+      "id": "US-013",
+      "title": "Implement app uninstall webhook",
+      "description": "As a developer, I need to clean up data when app is uninstalled.",
+      "acceptanceCriteria": [
+        "app/uninstalled webhook handler implemented",
+        "Handler deletes all app metafields for the shop",
+        "Webhook returns 200 status",
+        "npm run typecheck passes"
+      ],
+      "priority": 13,
+      "passes": false,
+      "notes": "Clean up all shop-specific data"
+    },
+    {
+      "id": "US-014",
+      "title": "Implement Shopify Billing API for paid plans",
+      "description": "As a developer, I need to set up subscription billing for paid plans.",
+      "acceptanceCriteria": [
+        "Free plan: 5 badges, basic size options",
+        "Starter plan: $1.99/month - all badges, alignment, spacing",
+        "Pro plan: $4.99/month - all Starter + custom colors, priority support",
+        "Enterprise plan: $9.99/month - all Pro + future features",
+        "GET /api/plan returns current subscription plan",
+        "Upgrade prompts redirect to Shopify billing flow",
+        "npm run typecheck passes"
+      ],
+      "priority": 14,
+      "passes": false,
+      "notes": "Use Shopify Billing API, no external payment processing"
+    },
+    {
+      "id": "US-015",
+      "title": "Implement plan-gated feature restrictions",
+      "description": "As a developer, I need to enforce feature restrictions based on plan.",
+      "acceptanceCriteria": [
+        "Free users limited to 5 badges",
+        "Free users see upgrade prompts for alignment/spacing",
+        "Starter+ users have access to all badges",
+        "Pro users have access to custom colors",
+        "Plan restrictions enforced on both frontend and backend",
+        "npm run typecheck passes",
+        "Verify in browser using dev tools"
+      ],
+      "priority": 15,
+      "passes": false,
+      "notes": "Show friendly upgrade prompts, not hard blocks"
+    },
+    {
+      "id": "US-016",
+      "title": "Create privacy policy page",
+      "description": "As a developer, I need a hosted privacy policy for app store submission.",
+      "acceptanceCriteria": [
+        "Privacy policy page created and hosted",
+        "Policy explains no customer data is stored",
+        "Policy URL accessible and working",
+        "URL added to app listing configuration"
+      ],
+      "priority": 16,
+      "passes": false,
+      "notes": "Can be a simple static page or markdown"
+    },
+    {
+      "id": "US-017",
+      "title": "Prepare app store listing",
+      "description": "As a developer, I need to prepare all assets for Shopify App Store submission.",
+      "acceptanceCriteria": [
+        "App name: Trust Badge Builder",
+        "App description written",
+        "Screenshots captured (admin dashboard, storefront badges)",
+        "App icon created",
+        "Support email configured",
+        "All required fields in Partner Dashboard completed"
+      ],
+      "priority": 17,
+      "passes": false,
+      "notes": "Follow Shopify app listing requirements"
+    },
+    {
+      "id": "US-018",
+      "title": "Final QA testing before submission",
+      "description": "As QA, I need to run through the complete testing checklist.",
+      "acceptanceCriteria": [
+        "Fresh install completes without errors",
+        "Correct scopes displayed during OAuth",
+        "App appears in admin Apps section",
+        "Reinstall after uninstall works correctly",
+        "All badges toggle on/off correctly",
+        "Settings save and persist",
+        "Size options work (Small/Medium/Large)",
+        "Plan restrictions enforced correctly",
+        "Toast notifications appear on save",
+        "App block visible in theme editor",
+        "Badges render on product page",
+        "Badges render on cart page",
+        "Mobile responsive",
+        "No console errors",
+        "All GDPR webhooks return 200",
+        "App uninstall webhook cleans up data"
+      ],
+      "priority": 18,
+      "passes": false,
+      "notes": "Complete QA checklist from PRD section 11"
+    },
+    {
+      "id": "US-019",
+      "title": "Submit app to Shopify App Store",
+      "description": "As a developer, I need to submit the app for review.",
+      "acceptanceCriteria": [
+        "All QA tests pass",
+        "App deployed to production hosting",
+        "App submitted via Partner Dashboard",
+        "Demo store credentials provided if requested"
+      ],
+      "priority": 19,
+      "passes": false,
+      "notes": "Target approval by January 13, 2026"
+    }
+  ]
+}

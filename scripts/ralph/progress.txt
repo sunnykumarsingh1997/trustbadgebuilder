@@ -1,0 +1,15 @@
+# Trust Badge Builder - Progress Log
+
+## Project Context
+- **App**: Trust Badge Builder for Shopify
+- **Target Launch**: January 13, 2026
+- **PM**: Sunny Kumar Singh
+
+## Codebase Patterns
+(Ralph will update this section with discovered patterns)
+
+## Learnings
+(Ralph will append learnings after each iteration)
+
+## Gotchas
+(Ralph will note any issues discovered during implementation)
