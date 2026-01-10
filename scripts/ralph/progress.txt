@@ -240,3 +240,44 @@ interface BadgeConfiguration {
 - `npm run typecheck` passes
 
 **Status**: COMPLETE
+
+---
+
+## Iteration 2026-01-10 - US-009
+**Story**: Create Theme App Extension structure
+
+**What was implemented**:
+- Created `extensions/trust-badges/` directory structure
+- `blocks/badge-block.liquid` - Main badge rendering block
+- `assets/badges.css` - Responsive styles with size/alignment variations
+- `locales/en.default.json` - English translations
+- `shopify.extension.toml` - Extension configuration
+
+**Extension structure**:
+```
+extensions/trust-badges/
+  shopify.extension.toml
+  blocks/
+    badge-block.liquid
+  assets/
+    badges.css
+    badge-icons/
+      payment/
+      trust/
+      guarantee/
+  locales/
+    en.default.json
+```
+
+**badge-block.liquid features**:
+- Reads enabled_badges and settings from shop metafields
+- Renders badges by category (payment, trust, guarantee)
+- Applies size, alignment, spacing from settings
+- Shows placeholder when no badges configured
+- Block settings for optional heading
+
+**Verification**:
+- `npm run typecheck` passes
+- Extension structure follows OS 2.0 guidelines
+
+**Status**: COMPLETE
