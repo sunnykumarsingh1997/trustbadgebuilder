@@ -1,0 +1,16 @@
+{
+  "name": "Trust Badge Builder",
+  "blocks": {
+    "badge_block": {
+      "name": "Trust Badges",
+      "settings": {
+        "heading": {
+          "label": "Heading (optional)"
+        },
+        "show_heading": {
+          "label": "Show heading"
+        }
+      }
+    }
+  }
+}

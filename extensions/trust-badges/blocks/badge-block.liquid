@@ -1,0 +1,110 @@
+{% comment %}
+  Trust Badge Builder - Badge Block
+  Displays trust badges configured in the app
+{% endcomment %}
+
+{{ 'badges.css' | asset_url | stylesheet_tag }}
+
+{% comment %} Fetch app metafields {% endcomment %}
+{%- assign enabled_badges_raw = shop.metafields['trust-badge-builder']['enabled_badges'] -%}
+{%- assign settings_raw = shop.metafields['trust-badge-builder']['settings'] -%}
+
+{% comment %} Parse enabled badges {% endcomment %}
+{%- if enabled_badges_raw != blank -%}
+  {%- assign enabled_badges = enabled_badges_raw.value -%}
+{%- else -%}
+  {%- assign enabled_badges = '' -%}
+{%- endif -%}
+
+{% comment %} Parse settings with defaults {% endcomment %}
+{%- if settings_raw != blank -%}
+  {%- assign badge_settings = settings_raw.value -%}
+  {%- assign badge_size = badge_settings.size | default: 'medium' -%}
+  {%- assign badge_alignment = badge_settings.alignment | default: 'center' -%}
+  {%- assign badge_spacing = badge_settings.spacing | default: 8 -%}
+{%- else -%}
+  {%- assign badge_size = 'medium' -%}
+  {%- assign badge_alignment = 'center' -%}
+  {%- assign badge_spacing = 8 -%}
+{%- endif -%}
+
+{% comment %} Define all available badges {% endcomment %}
+{%- assign payment_badges = 'visa,mastercard,amex,discover,paypal,apple-pay,google-pay,shop-pay,klarna,afterpay,affirm' | split: ',' -%}
+{%- assign trust_badges = 'secure-checkout,ssl-secure,secure-payment' | split: ',' -%}
+{%- assign guarantee_badges = 'money-back-30,money-back-60,money-back-90,free-shipping,free-returns,satisfaction-guaranteed' | split: ',' -%}
+
+<div
+  class="trust-badges-container trust-badges-container--{{ badge_alignment }}"
+  style="--trust-badges-spacing: {{ badge_spacing }}px;"
+>
+  {% if block.settings.show_heading and block.settings.heading != blank %}
+    <p class="trust-badges-heading">{{ block.settings.heading }}</p>
+  {% endif %}
+
+  {% comment %} Render payment badges {% endcomment %}
+  {%- for badge in payment_badges -%}
+    {%- if enabled_badges contains badge -%}
+      <div class="trust-badge-item trust-badge-item--{{ badge_size }}">
+        <img
+          src="{{ badge | prepend: 'badge-icons/payment/' | append: '.svg' | asset_url }}"
+          alt="{{ badge | replace: '-', ' ' | capitalize }}"
+          loading="lazy"
+        >
+      </div>
+    {%- endif -%}
+  {%- endfor -%}
+
+  {% comment %} Render trust badges {% endcomment %}
+  {%- for badge in trust_badges -%}
+    {%- if enabled_badges contains badge -%}
+      <div class="trust-badge-item trust-badge-item--{{ badge_size }}">
+        <img
+          src="{{ badge | prepend: 'badge-icons/trust/' | append: '.svg' | asset_url }}"
+          alt="{{ badge | replace: '-', ' ' | capitalize }}"
+          loading="lazy"
+        >
+      </div>
+    {%- endif -%}
+  {%- endfor -%}
+
+  {% comment %} Render guarantee badges {% endcomment %}
+  {%- for badge in guarantee_badges -%}
+    {%- if enabled_badges contains badge -%}
+      <div class="trust-badge-item trust-badge-item--{{ badge_size }}">
+        <img
+          src="{{ badge | prepend: 'badge-icons/guarantee/' | append: '.svg' | asset_url }}"
+          alt="{{ badge | replace: '-', ' ' | capitalize }}"
+          loading="lazy"
+        >
+      </div>
+    {%- endif -%}
+  {%- endfor -%}
+
+  {% comment %} Show placeholder if no badges enabled {% endcomment %}
+  {%- if enabled_badges == blank or enabled_badges == '[]' -%}
+    <p style="color: #999; font-size: 14px;">
+      Configure your trust badges in the app to display them here.
+    </p>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:blocks.badge_block.name",
+  "target": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_heading",
+      "label": "t:blocks.badge_block.settings.show_heading.label",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:blocks.badge_block.settings.heading.label",
+      "default": "Trusted & Secure"
+    }
+  ]
+}
+{% endschema %}

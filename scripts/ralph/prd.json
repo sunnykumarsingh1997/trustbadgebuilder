@@ -139,8 +139,8 @@
         "npm run shopify app deploy succeeds"
       ],
       "priority": 9,
-      "passes": false,
-      "notes": "Follow OS 2.0 Theme App Extension guidelines"
+      "passes": true,
+      "notes": "Created full extension structure with Liquid block, CSS, locales, and shopify.extension.toml. Reads metafields for config."
     },
     {
       "id": "US-010",

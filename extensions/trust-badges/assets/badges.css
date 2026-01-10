@@ -1,0 +1,90 @@
+/* Trust Badge Builder - Storefront Styles */
+
+.trust-badges-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--trust-badges-spacing, 8px);
+  padding: 16px 0;
+}
+
+/* Alignment variations */
+.trust-badges-container--left {
+  justify-content: flex-start;
+}
+
+.trust-badges-container--center {
+  justify-content: center;
+}
+
+.trust-badges-container--right {
+  justify-content: flex-end;
+}
+
+/* Badge item */
+.trust-badge-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Size variations */
+.trust-badge-item--small img,
+.trust-badge-item--small svg {
+  width: 32px;
+  height: auto;
+  max-height: 32px;
+}
+
+.trust-badge-item--medium img,
+.trust-badge-item--medium svg {
+  width: 48px;
+  height: auto;
+  max-height: 48px;
+}
+
+.trust-badge-item--large img,
+.trust-badge-item--large svg {
+  width: 64px;
+  height: auto;
+  max-height: 64px;
+}
+
+/* Badge image styling */
+.trust-badge-item img {
+  object-fit: contain;
+}
+
+/* Heading */
+.trust-badges-heading {
+  width: 100%;
+  text-align: center;
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--trust-badges-heading-color, #666);
+}
+
+/* Responsive adjustments */
+@media screen and (max-width: 749px) {
+  .trust-badges-container {
+    gap: calc(var(--trust-badges-spacing, 8px) * 0.75);
+  }
+
+  .trust-badge-item--small img,
+  .trust-badge-item--small svg {
+    width: 28px;
+    max-height: 28px;
+  }
+
+  .trust-badge-item--medium img,
+  .trust-badge-item--medium svg {
+    width: 40px;
+    max-height: 40px;
+  }
+
+  .trust-badge-item--large img,
+  .trust-badge-item--large svg {
+    width: 52px;
+    max-height: 52px;
+  }
+}

@@ -1,0 +1,14 @@
+api_version = "2024-10"
+type = "theme_app_extension"
+
+[settings]
+  [[settings.fields]]
+    key = "heading"
+    type = "text"
+    label = "Heading (optional)"
+
+  [[settings.fields]]
+    key = "show_heading"
+    type = "checkbox"
+    label = "Show heading"
+    default = false
