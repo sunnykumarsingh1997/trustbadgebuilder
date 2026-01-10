@@ -188,8 +188,8 @@
         "npm run typecheck passes"
       ],
       "priority": 12,
-      "passes": false,
-      "notes": "App stores no customer data, return confirmations only"
+      "passes": true,
+      "notes": "Created 3 GDPR webhook handlers. App stores no customer data, returns confirmations only. Registered in shopify.app.toml."
     },
     {
       "id": "US-013",
