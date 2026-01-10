@@ -281,3 +281,26 @@ extensions/trust-badges/
 - Extension structure follows OS 2.0 guidelines
 
 **Status**: COMPLETE
+
+---
+
+## Iteration 2026-01-10 - US-010
+**Story**: Implement badge-block.liquid rendering
+
+**What was implemented**:
+- Already implemented in US-009's badge-block.liquid
+- Reads enabled_badges and settings from shop metafields
+- Renders payment, trust, and guarantee badges by category
+- Applies size classes (small/medium/large)
+- Applies alignment (left/center/right)
+- Uses CSS custom properties for spacing
+- Responsive styles for mobile devices
+- Placeholder message when no badges configured
+
+**Metafield access**:
+```liquid
+{% assign enabled_badges = shop.metafields['trust-badge-builder']['enabled_badges'].value %}
+{% assign badge_settings = shop.metafields['trust-badge-builder']['settings'].value %}
+```
+
+**Status**: COMPLETE (implemented in US-009)
