@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { LoaderFunctionArgs } from "@remix-run/node";
 import { json } from "@remix-run/node";
-import { useFetcher, useLoaderData } from "@remix-run/react";
+import { useFetcher, useLoaderData, useNavigate } from "@remix-run/react";
 import {
   Page,
   Layout,
@@ -14,6 +14,7 @@ import {
   Banner,
   Box,
   Badge,
+  Button,
 } from "@shopify/polaris";
 import { TitleBar, useAppBridge } from "@shopify/app-bridge-react";
 import { authenticate } from "../shopify.server";
@@ -33,7 +34,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   try {
     const response = await admin.graphql(
       `#graphql
-        query GetSettings {
+        query GetSettingsAndPlan {
           currentAppInstallation {
             metafields(first: 10, namespace: "trust-badge-builder") {
               edges {
@@ -42,6 +43,12 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
                   value
                 }
               }
+            }
+          }
+          appInstallation {
+            activeSubscriptions {
+              name
+              status
             }
           }
         }
@@ -65,8 +72,24 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
       }
     }
 
-    // For now, assume free plan - billing will be implemented in US-014
-    const currentPlan = "free";
+    // Determine current plan from active subscription
+    const subscriptions =
+      responseJson.data?.appInstallation?.activeSubscriptions || [];
+    const activeSubscription = subscriptions.find(
+      (sub: { status: string }) => sub.status === "ACTIVE",
+    );
+
+    let currentPlan = "free";
+    if (activeSubscription) {
+      const name = activeSubscription.name.toLowerCase();
+      if (name.includes("enterprise")) {
+        currentPlan = "enterprise";
+      } else if (name.includes("pro")) {
+        currentPlan = "pro";
+      } else if (name.includes("starter")) {
+        currentPlan = "starter";
+      }
+    }
 
     return json({
       settings,
@@ -86,12 +109,17 @@ export default function Settings() {
     useLoaderData<typeof loader>();
   const fetcher = useFetcher<typeof badgesAction>();
   const shopify = useAppBridge();
+  const navigate = useNavigate();
 
   const [settings, setSettings] = useState<BadgeSettings>(initialSettings);
   const [hasChanges, setHasChanges] = useState(false);
 
   const isLoading = fetcher.state !== "idle";
   const isFreeUser = currentPlan === "free";
+
+  const handleUpgrade = useCallback(() => {
+    navigate("/app/billing");
+  }, [navigate]);
 
   // Show toast on successful save
   useEffect(() => {
@@ -326,13 +354,16 @@ export default function Settings() {
                     </Badge>
                   </InlineStack>
                   {isFreeUser && (
-                    <BlockStack gap="200">
+                    <BlockStack gap="300">
                       <Text as="p" variant="bodySm" tone="subdued">
                         Upgrade to unlock all customization options.
                       </Text>
                       <Text as="p" variant="bodySm">
                         Starter: $1.99/month
                       </Text>
+                      <Button onClick={handleUpgrade} variant="primary">
+                        View Plans
+                      </Button>
                     </BlockStack>
                   )}
                 </BlockStack>
