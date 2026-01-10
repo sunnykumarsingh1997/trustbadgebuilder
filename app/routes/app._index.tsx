@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { LoaderFunctionArgs } from "@remix-run/node";
 import { json } from "@remix-run/node";
-import { useFetcher, useLoaderData } from "@remix-run/react";
+import { useFetcher, useLoaderData, useNavigate } from "@remix-run/react";
 import {
   Page,
   Layout,
@@ -14,6 +14,8 @@ import {
   Box,
   Divider,
   Banner,
+  Badge as PolarisBadge,
+  Button,
 } from "@shopify/polaris";
 import { TitleBar, useAppBridge } from "@shopify/app-bridge-react";
 import { authenticate } from "../shopify.server";
@@ -25,15 +27,18 @@ import {
 } from "../data/badges";
 import type { BadgeConfiguration } from "./api.badges";
 import type { action as badgesAction } from "./api.badges";
+import { PLANS, type PlanName } from "../data/billing";
+
+const FREE_BADGE_LIMIT = 5;
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { admin } = await authenticate.admin(request);
 
-  // Fetch configuration from metafields via GraphQL
+  // Fetch configuration from metafields and subscription via GraphQL
   try {
     const response = await admin.graphql(
       `#graphql
-        query GetBadgeConfig {
+        query GetBadgeConfigAndPlan {
           currentAppInstallation {
             metafields(first: 10, namespace: "trust-badge-builder") {
               edges {
@@ -42,6 +47,12 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
                   value
                 }
               }
+            }
+          }
+          appInstallation {
+            activeSubscriptions {
+              name
+              status
             }
           }
         }
@@ -65,10 +76,30 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
       }
     }
 
+    // Determine current plan from active subscription
+    const subscriptions =
+      responseJson.data?.appInstallation?.activeSubscriptions || [];
+    const activeSubscription = subscriptions.find(
+      (sub: { status: string }) => sub.status === "ACTIVE",
+    );
+
+    let currentPlan: PlanName = "free";
+    if (activeSubscription) {
+      const name = activeSubscription.name.toLowerCase();
+      if (name.includes("enterprise")) {
+        currentPlan = "enterprise";
+      } else if (name.includes("pro")) {
+        currentPlan = "pro";
+      } else if (name.includes("starter")) {
+        currentPlan = "starter";
+      }
+    }
+
     return json({
       badges: allBadges,
       categories: badgeCategories,
       config: { enabledBadges },
+      currentPlan,
     });
   } catch (error) {
     console.error("Error loading config:", error);
@@ -76,6 +107,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
       badges: allBadges,
       categories: badgeCategories,
       config: { enabledBadges: [] },
+      currentPlan: "free" as PlanName,
     });
   }
 };
@@ -84,16 +116,22 @@ function BadgeItem({
   badge,
   isEnabled,
   onToggle,
+  isDisabled,
+  disabledReason,
 }: {
   badge: Badge;
   isEnabled: boolean;
   onToggle: (id: string, enabled: boolean) => void;
+  isDisabled?: boolean;
+  disabledReason?: string;
 }) {
   const handleChange = useCallback(
     (checked: boolean) => {
-      onToggle(badge.id, checked);
+      if (!isDisabled) {
+        onToggle(badge.id, checked);
+      }
     },
-    [badge.id, onToggle],
+    [badge.id, onToggle, isDisabled],
   );
 
   return (
@@ -102,7 +140,7 @@ function BadgeItem({
       borderWidth="025"
       borderColor="border"
       borderRadius="200"
-      background={isEnabled ? "bg-surface-success" : "bg-surface"}
+      background={isEnabled ? "bg-surface-success" : isDisabled ? "bg-surface-secondary" : "bg-surface"}
     >
       <InlineStack align="space-between" blockAlign="center">
         <InlineStack gap="300" blockAlign="center">
@@ -120,6 +158,7 @@ function BadgeItem({
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
+                opacity: isDisabled ? 0.5 : 1,
               }}
             >
               <img
@@ -146,11 +185,9 @@ function BadgeItem({
                 {badge.description}
               </Text>
             )}
-            {badge.planRestriction !== "free" && (
+            {disabledReason && (
               <Text as="span" variant="bodySm" tone="caution">
-                {badge.planRestriction.charAt(0).toUpperCase() +
-                  badge.planRestriction.slice(1)}{" "}
-                plan
+                {disabledReason}
               </Text>
             )}
           </BlockStack>
@@ -160,6 +197,7 @@ function BadgeItem({
           labelHidden
           checked={isEnabled}
           onChange={handleChange}
+          disabled={isDisabled}
         />
       </InlineStack>
     </Box>
@@ -173,6 +211,8 @@ function BadgeCategory({
   badges,
   enabledBadges,
   onToggle,
+  isBadgeDisabled,
+  getBadgeDisabledReason,
 }: {
   categoryId: string;
   categoryName: string;
@@ -180,6 +220,8 @@ function BadgeCategory({
   badges: Badge[];
   enabledBadges: string[];
   onToggle: (id: string, enabled: boolean) => void;
+  isBadgeDisabled: (badgeId: string) => boolean;
+  getBadgeDisabledReason: (badgeId: string) => string | undefined;
 }) {
   return (
     <Card>
@@ -200,6 +242,8 @@ function BadgeCategory({
               badge={badge}
               isEnabled={enabledBadges.includes(badge.id)}
               onToggle={onToggle}
+              isDisabled={isBadgeDisabled(badge.id)}
+              disabledReason={getBadgeDisabledReason(badge.id)}
             />
           ))}
         </InlineGrid>
@@ -209,9 +253,10 @@ function BadgeCategory({
 }
 
 export default function Index() {
-  const { badges, categories, config } = useLoaderData<typeof loader>();
+  const { badges, categories, config, currentPlan } = useLoaderData<typeof loader>();
   const fetcher = useFetcher<typeof badgesAction>();
   const shopify = useAppBridge();
+  const navigate = useNavigate();
 
   const [enabledBadges, setEnabledBadges] = useState<string[]>(
     config.enabledBadges,
@@ -219,6 +264,8 @@ export default function Index() {
   const [hasChanges, setHasChanges] = useState(false);
 
   const isLoading = fetcher.state !== "idle";
+  const isFreeUser = currentPlan === "free";
+  const badgeLimit = isFreeUser ? FREE_BADGE_LIMIT : null;
 
   // Show toast on successful save
   useEffect(() => {
@@ -228,16 +275,80 @@ export default function Index() {
     }
   }, [fetcher.data, shopify]);
 
-  const handleToggle = useCallback((badgeId: string, enabled: boolean) => {
-    setEnabledBadges((prev) => {
-      if (enabled) {
-        return [...prev, badgeId];
-      } else {
-        return prev.filter((id) => id !== badgeId);
+  // Check if a badge is disabled based on plan restrictions
+  const isBadgeDisabled = useCallback(
+    (badgeId: string): boolean => {
+      const badge = badges.find((b: Badge) => b.id === badgeId);
+      if (!badge) return false;
+
+      // If already enabled, never disable it
+      if (enabledBadges.includes(badgeId)) return false;
+
+      // Check plan restriction
+      const planOrder = ["free", "starter", "pro", "enterprise"];
+      const badgePlanIndex = planOrder.indexOf(badge.planRestriction);
+      const userPlanIndex = planOrder.indexOf(currentPlan);
+      if (badgePlanIndex > userPlanIndex) {
+        return true;
       }
-    });
-    setHasChanges(true);
-  }, []);
+
+      // Check badge limit for free users
+      if (isFreeUser && enabledBadges.length >= FREE_BADGE_LIMIT) {
+        return true;
+      }
+
+      return false;
+    },
+    [badges, enabledBadges, currentPlan, isFreeUser],
+  );
+
+  // Get the reason why a badge is disabled
+  const getBadgeDisabledReason = useCallback(
+    (badgeId: string): string | undefined => {
+      const badge = badges.find((b: Badge) => b.id === badgeId);
+      if (!badge) return undefined;
+
+      // If already enabled, no reason
+      if (enabledBadges.includes(badgeId)) return undefined;
+
+      // Check plan restriction
+      const planOrder = ["free", "starter", "pro", "enterprise"];
+      const badgePlanIndex = planOrder.indexOf(badge.planRestriction);
+      const userPlanIndex = planOrder.indexOf(currentPlan);
+      if (badgePlanIndex > userPlanIndex) {
+        return `Requires ${badge.planRestriction.charAt(0).toUpperCase() + badge.planRestriction.slice(1)} plan`;
+      }
+
+      // Check badge limit for free users
+      if (isFreeUser && enabledBadges.length >= FREE_BADGE_LIMIT) {
+        return `Free plan limited to ${FREE_BADGE_LIMIT} badges`;
+      }
+
+      return undefined;
+    },
+    [badges, enabledBadges, currentPlan, isFreeUser],
+  );
+
+  const handleToggle = useCallback(
+    (badgeId: string, enabled: boolean) => {
+      // Check if trying to enable but disabled
+      if (enabled && isBadgeDisabled(badgeId)) {
+        const reason = getBadgeDisabledReason(badgeId);
+        shopify.toast.show(reason || "Cannot enable this badge", { isError: true });
+        return;
+      }
+
+      setEnabledBadges((prev) => {
+        if (enabled) {
+          return [...prev, badgeId];
+        } else {
+          return prev.filter((id) => id !== badgeId);
+        }
+      });
+      setHasChanges(true);
+    },
+    [isBadgeDisabled, getBadgeDisabledReason, shopify],
+  );
 
   const handleSave = useCallback(() => {
     fetcher.submit(
@@ -245,6 +356,10 @@ export default function Index() {
       { method: "POST", action: "/api/badges" },
     );
   }, [fetcher, enabledBadges]);
+
+  const handleUpgrade = useCallback(() => {
+    navigate("/app/billing");
+  }, [navigate]);
 
   const enabledCount = enabledBadges.length;
   const totalCount = badges.length;
@@ -266,19 +381,42 @@ export default function Index() {
             <BlockStack gap="400">
               <Card>
                 <BlockStack gap="200">
-                  <Text as="h2" variant="headingMd">
-                    Badge Selection
-                  </Text>
+                  <InlineStack align="space-between">
+                    <Text as="h2" variant="headingMd">
+                      Badge Selection
+                    </Text>
+                    <PolarisBadge tone={isFreeUser ? "info" : "success"}>
+                      {`${currentPlan.charAt(0).toUpperCase()}${currentPlan.slice(1)} Plan`}
+                    </PolarisBadge>
+                  </InlineStack>
                   <Text as="p" variant="bodyMd">
                     Select the trust badges you want to display on your store.
                     You have{" "}
                     <Text as="span" fontWeight="bold">
-                      {enabledCount} of {totalCount}
+                      {enabledCount}{badgeLimit ? ` of ${badgeLimit}` : ""}
                     </Text>{" "}
                     badges enabled.
+                    {badgeLimit && enabledCount >= badgeLimit && (
+                      <Text as="span" tone="caution">
+                        {" "}(Limit reached)
+                      </Text>
+                    )}
                   </Text>
                 </BlockStack>
               </Card>
+
+              {isFreeUser && enabledCount >= FREE_BADGE_LIMIT && (
+                <Banner
+                  title="Badge limit reached"
+                  tone="warning"
+                  action={{ content: "View Plans", onAction: handleUpgrade }}
+                >
+                  <p>
+                    Free plan is limited to {FREE_BADGE_LIMIT} badges. Upgrade to
+                    Starter ($1.99/month) for unlimited badges.
+                  </p>
+                </Banner>
+              )}
 
               {hasChanges && (
                 <Banner tone="warning">
@@ -295,6 +433,8 @@ export default function Index() {
                   badges={getBadgesByCategory(category.id)}
                   enabledBadges={enabledBadges}
                   onToggle={handleToggle}
+                  isBadgeDisabled={isBadgeDisabled}
+                  getBadgeDisabledReason={getBadgeDisabledReason}
                 />
               ))}
             </BlockStack>
@@ -310,10 +450,18 @@ export default function Index() {
                   <BlockStack gap="100">
                     <InlineStack align="space-between">
                       <Text as="span" variant="bodyMd">
+                        Current Plan
+                      </Text>
+                      <PolarisBadge tone={isFreeUser ? "info" : "success"}>
+                        {`${currentPlan.charAt(0).toUpperCase()}${currentPlan.slice(1)}`}
+                      </PolarisBadge>
+                    </InlineStack>
+                    <InlineStack align="space-between">
+                      <Text as="span" variant="bodyMd">
                         Enabled Badges
                       </Text>
                       <Text as="span" variant="bodyMd" fontWeight="bold">
-                        {enabledCount}
+                        {enabledCount}{badgeLimit ? ` / ${badgeLimit}` : ""}
                       </Text>
                     </InlineStack>
                     <InlineStack align="space-between">
@@ -325,6 +473,13 @@ export default function Index() {
                       </Text>
                     </InlineStack>
                   </BlockStack>
+                  {isFreeUser && (
+                    <Box paddingBlockStart="200">
+                      <Button onClick={handleUpgrade} fullWidth>
+                        Upgrade Plan
+                      </Button>
+                    </Box>
+                  )}
                 </BlockStack>
               </Card>
 
