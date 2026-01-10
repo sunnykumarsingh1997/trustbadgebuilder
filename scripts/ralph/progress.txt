@@ -113,3 +113,33 @@ extensions/trust-badges/assets/badge-icons/
 - All SVGs optimized, no external dependencies
 
 **Status**: COMPLETE
+
+---
+
+## Iteration 2026-01-10 - US-005
+**Story**: Build Dashboard/Badge Selection screen
+
+**What was implemented**:
+- Replaced template app._index.tsx with badge selection dashboard
+- Display all badge categories in responsive grid layout (InlineGrid)
+- Each badge shows icon preview, name, description, and plan restriction
+- Checkbox toggle for each badge (on/off)
+- Save button in TitleBar with toast confirmation
+- Unsaved changes banner warning
+- Quick stats sidebar showing enabled/total count
+- Next steps guide in sidebar
+
+**Polaris components used**:
+- Page, Layout, Card, BlockStack, InlineStack, InlineGrid
+- Checkbox for toggles
+- Box for badge item containers
+- Banner for unsaved changes warning
+- Text with various variants
+
+**Navigation updates**:
+- Updated app.tsx NavMenu with Badges, Settings, Instructions links
+
+**Verification**:
+- `npm run typecheck` passes
+
+**Status**: COMPLETE

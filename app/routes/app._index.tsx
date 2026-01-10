@@ -1,6 +1,7 @@
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
-import { useFetcher } from "@remix-run/react";
+import { json } from "@remix-run/node";
+import { useFetcher, useLoaderData } from "@remix-run/react";
 import {
   Page,
   Layout,
@@ -8,321 +9,324 @@ import {
   Card,
   Button,
   BlockStack,
-  Box,
-  List,
-  Link,
   InlineStack,
+  InlineGrid,
+  Checkbox,
+  Box,
+  Divider,
+  Banner,
 } from "@shopify/polaris";
 import { TitleBar, useAppBridge } from "@shopify/app-bridge-react";
 import { authenticate } from "../shopify.server";
+import {
+  allBadges,
+  badgeCategories,
+  getBadgesByCategory,
+  type Badge,
+} from "../data/badges";
+
+interface BadgeConfig {
+  enabledBadges: string[];
+}
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   await authenticate.admin(request);
 
-  return null;
+  // For now, return empty config - will be stored in metafields later (US-006)
+  const config: BadgeConfig = {
+    enabledBadges: [],
+  };
+
+  return json({
+    badges: allBadges,
+    categories: badgeCategories,
+    config,
+  });
 };
 
 export const action = async ({ request }: ActionFunctionArgs) => {
-  const { admin } = await authenticate.admin(request);
-  const color = ["Red", "Orange", "Yellow", "Green"][
-    Math.floor(Math.random() * 4)
-  ];
-  const response = await admin.graphql(
-    `#graphql
-      mutation populateProduct($product: ProductCreateInput!) {
-        productCreate(product: $product) {
-          product {
-            id
-            title
-            handle
-            status
-            variants(first: 10) {
-              edges {
-                node {
-                  id
-                  price
-                  barcode
-                  createdAt
-                }
-              }
-            }
-          }
-        }
-      }`,
-    {
-      variables: {
-        product: {
-          title: `${color} Snowboard`,
-        },
-      },
-    },
-  );
-  const responseJson = await response.json();
+  await authenticate.admin(request);
 
-  const product = responseJson.data!.productCreate!.product!;
-  const variantId = product.variants.edges[0]!.node!.id!;
+  const formData = await request.formData();
+  const enabledBadges = formData.get("enabledBadges") as string;
 
-  const variantResponse = await admin.graphql(
-    `#graphql
-    mutation shopifyRemixTemplateUpdateVariant($productId: ID!, $variants: [ProductVariantsBulkInput!]!) {
-      productVariantsBulkUpdate(productId: $productId, variants: $variants) {
-        productVariants {
-          id
-          price
-          barcode
-          createdAt
-        }
-      }
-    }`,
-    {
-      variables: {
-        productId: product.id,
-        variants: [{ id: variantId, price: "100.00" }],
-      },
-    },
-  );
+  // Parse the enabled badges
+  const badgeIds = enabledBadges ? JSON.parse(enabledBadges) : [];
 
-  const variantResponseJson = await variantResponse.json();
-
-  return {
-    product: responseJson!.data!.productCreate!.product,
-    variant:
-      variantResponseJson!.data!.productVariantsBulkUpdate!.productVariants,
-  };
+  // For now, just return success - will save to metafields in US-006
+  return json({
+    success: true,
+    enabledBadges: badgeIds,
+  });
 };
 
-export default function Index() {
-  const fetcher = useFetcher<typeof action>();
-
-  const shopify = useAppBridge();
-  const isLoading =
-    ["loading", "submitting"].includes(fetcher.state) &&
-    fetcher.formMethod === "POST";
-  const productId = fetcher.data?.product?.id.replace(
-    "gid://shopify/Product/",
-    "",
+function BadgeItem({
+  badge,
+  isEnabled,
+  onToggle,
+}: {
+  badge: Badge;
+  isEnabled: boolean;
+  onToggle: (id: string, enabled: boolean) => void;
+}) {
+  const handleChange = useCallback(
+    (checked: boolean) => {
+      onToggle(badge.id, checked);
+    },
+    [badge.id, onToggle],
   );
 
+  return (
+    <Box
+      padding="300"
+      borderWidth="025"
+      borderColor="border"
+      borderRadius="200"
+      background={isEnabled ? "bg-surface-success" : "bg-surface"}
+    >
+      <InlineStack align="space-between" blockAlign="center">
+        <InlineStack gap="300" blockAlign="center">
+          <Box
+            padding="200"
+            background="bg-surface-secondary"
+            borderRadius="200"
+            minWidth="48px"
+            minHeight="48px"
+          >
+            <div
+              style={{
+                width: 48,
+                height: 48,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <img
+                src={badge.iconPath}
+                alt={badge.name}
+                style={{
+                  maxWidth: "100%",
+                  maxHeight: "100%",
+                  objectFit: "contain",
+                }}
+                onError={(e) => {
+                  // Fallback if image fails to load
+                  (e.target as HTMLImageElement).style.display = "none";
+                }}
+              />
+            </div>
+          </Box>
+          <BlockStack gap="100">
+            <Text as="span" variant="bodyMd" fontWeight="semibold">
+              {badge.name}
+            </Text>
+            {badge.description && (
+              <Text as="span" variant="bodySm" tone="subdued">
+                {badge.description}
+              </Text>
+            )}
+            {badge.planRestriction !== "free" && (
+              <Text as="span" variant="bodySm" tone="caution">
+                {badge.planRestriction.charAt(0).toUpperCase() +
+                  badge.planRestriction.slice(1)}{" "}
+                plan
+              </Text>
+            )}
+          </BlockStack>
+        </InlineStack>
+        <Checkbox
+          label=""
+          labelHidden
+          checked={isEnabled}
+          onChange={handleChange}
+        />
+      </InlineStack>
+    </Box>
+  );
+}
+
+function BadgeCategory({
+  categoryId,
+  categoryName,
+  categoryDescription,
+  badges,
+  enabledBadges,
+  onToggle,
+}: {
+  categoryId: string;
+  categoryName: string;
+  categoryDescription: string;
+  badges: Badge[];
+  enabledBadges: string[];
+  onToggle: (id: string, enabled: boolean) => void;
+}) {
+  return (
+    <Card>
+      <BlockStack gap="400">
+        <BlockStack gap="100">
+          <Text as="h2" variant="headingMd">
+            {categoryName}
+          </Text>
+          <Text as="p" variant="bodySm" tone="subdued">
+            {categoryDescription}
+          </Text>
+        </BlockStack>
+        <Divider />
+        <InlineGrid columns={{ xs: 1, sm: 2, lg: 3 }} gap="300">
+          {badges.map((badge) => (
+            <BadgeItem
+              key={badge.id}
+              badge={badge}
+              isEnabled={enabledBadges.includes(badge.id)}
+              onToggle={onToggle}
+            />
+          ))}
+        </InlineGrid>
+      </BlockStack>
+    </Card>
+  );
+}
+
+export default function Index() {
+  const { badges, categories, config } = useLoaderData<typeof loader>();
+  const fetcher = useFetcher<typeof action>();
+  const shopify = useAppBridge();
+
+  const [enabledBadges, setEnabledBadges] = useState<string[]>(
+    config.enabledBadges,
+  );
+  const [hasChanges, setHasChanges] = useState(false);
+
+  const isLoading = fetcher.state !== "idle";
+
+  // Show toast on successful save
   useEffect(() => {
-    if (productId) {
-      shopify.toast.show("Product created");
+    if (fetcher.data?.success) {
+      shopify.toast.show("Badge settings saved");
+      setHasChanges(false);
     }
-  }, [productId, shopify]);
-  const generateProduct = () => fetcher.submit({}, { method: "POST" });
+  }, [fetcher.data, shopify]);
+
+  const handleToggle = useCallback((badgeId: string, enabled: boolean) => {
+    setEnabledBadges((prev) => {
+      if (enabled) {
+        return [...prev, badgeId];
+      } else {
+        return prev.filter((id) => id !== badgeId);
+      }
+    });
+    setHasChanges(true);
+  }, []);
+
+  const handleSave = useCallback(() => {
+    fetcher.submit(
+      { enabledBadges: JSON.stringify(enabledBadges) },
+      { method: "POST" },
+    );
+  }, [fetcher, enabledBadges]);
+
+  const enabledCount = enabledBadges.length;
+  const totalCount = badges.length;
 
   return (
     <Page>
-      <TitleBar title="Remix app template">
-        <button variant="primary" onClick={generateProduct}>
-          Generate a product
+      <TitleBar title="Trust Badge Builder">
+        <button
+          variant="primary"
+          onClick={handleSave}
+          disabled={!hasChanges || isLoading}
+        >
+          Save
         </button>
       </TitleBar>
       <BlockStack gap="500">
         <Layout>
           <Layout.Section>
-            <Card>
-              <BlockStack gap="500">
+            <BlockStack gap="400">
+              <Card>
                 <BlockStack gap="200">
                   <Text as="h2" variant="headingMd">
-                    Congrats on creating a new Shopify app 🎉
-                  </Text>
-                  <Text variant="bodyMd" as="p">
-                    This embedded app template uses{" "}
-                    <Link
-                      url="https://shopify.dev/docs/apps/tools/app-bridge"
-                      target="_blank"
-                      removeUnderline
-                    >
-                      App Bridge
-                    </Link>{" "}
-                    interface examples like an{" "}
-                    <Link url="/app/additional" removeUnderline>
-                      additional page in the app nav
-                    </Link>
-                    , as well as an{" "}
-                    <Link
-                      url="https://shopify.dev/docs/api/admin-graphql"
-                      target="_blank"
-                      removeUnderline
-                    >
-                      Admin GraphQL
-                    </Link>{" "}
-                    mutation demo, to provide a starting point for app
-                    development.
-                  </Text>
-                </BlockStack>
-                <BlockStack gap="200">
-                  <Text as="h3" variant="headingMd">
-                    Get started with products
+                    Badge Selection
                   </Text>
                   <Text as="p" variant="bodyMd">
-                    Generate a product with GraphQL and get the JSON output for
-                    that product. Learn more about the{" "}
-                    <Link
-                      url="https://shopify.dev/docs/api/admin-graphql/latest/mutations/productCreate"
-                      target="_blank"
-                      removeUnderline
-                    >
-                      productCreate
-                    </Link>{" "}
-                    mutation in our API references.
+                    Select the trust badges you want to display on your store.
+                    You have{" "}
+                    <Text as="span" fontWeight="bold">
+                      {enabledCount} of {totalCount}
+                    </Text>{" "}
+                    badges enabled.
                   </Text>
                 </BlockStack>
-                <InlineStack gap="300">
-                  <Button loading={isLoading} onClick={generateProduct}>
-                    Generate a product
-                  </Button>
-                  {fetcher.data?.product && (
-                    <Button
-                      url={`shopify:admin/products/${productId}`}
-                      target="_blank"
-                      variant="plain"
-                    >
-                      View product
-                    </Button>
-                  )}
-                </InlineStack>
-                {fetcher.data?.product && (
-                  <>
-                    <Text as="h3" variant="headingMd">
-                      {" "}
-                      productCreate mutation
-                    </Text>
-                    <Box
-                      padding="400"
-                      background="bg-surface-active"
-                      borderWidth="025"
-                      borderRadius="200"
-                      borderColor="border"
-                      overflowX="scroll"
-                    >
-                      <pre style={{ margin: 0 }}>
-                        <code>
-                          {JSON.stringify(fetcher.data.product, null, 2)}
-                        </code>
-                      </pre>
-                    </Box>
-                    <Text as="h3" variant="headingMd">
-                      {" "}
-                      productVariantsBulkUpdate mutation
-                    </Text>
-                    <Box
-                      padding="400"
-                      background="bg-surface-active"
-                      borderWidth="025"
-                      borderRadius="200"
-                      borderColor="border"
-                      overflowX="scroll"
-                    >
-                      <pre style={{ margin: 0 }}>
-                        <code>
-                          {JSON.stringify(fetcher.data.variant, null, 2)}
-                        </code>
-                      </pre>
-                    </Box>
-                  </>
-                )}
-              </BlockStack>
-            </Card>
+              </Card>
+
+              {hasChanges && (
+                <Banner tone="warning">
+                  <p>You have unsaved changes.</p>
+                </Banner>
+              )}
+
+              {categories.map((category) => (
+                <BadgeCategory
+                  key={category.id}
+                  categoryId={category.id}
+                  categoryName={category.name}
+                  categoryDescription={category.description}
+                  badges={getBadgesByCategory(category.id)}
+                  enabledBadges={enabledBadges}
+                  onToggle={handleToggle}
+                />
+              ))}
+            </BlockStack>
           </Layout.Section>
+
           <Layout.Section variant="oneThird">
             <BlockStack gap="500">
               <Card>
                 <BlockStack gap="200">
                   <Text as="h2" variant="headingMd">
-                    App template specs
+                    Quick Stats
                   </Text>
-                  <BlockStack gap="200">
+                  <BlockStack gap="100">
                     <InlineStack align="space-between">
                       <Text as="span" variant="bodyMd">
-                        Framework
+                        Enabled Badges
                       </Text>
-                      <Link
-                        url="https://remix.run"
-                        target="_blank"
-                        removeUnderline
-                      >
-                        Remix
-                      </Link>
+                      <Text as="span" variant="bodyMd" fontWeight="bold">
+                        {enabledCount}
+                      </Text>
                     </InlineStack>
                     <InlineStack align="space-between">
                       <Text as="span" variant="bodyMd">
-                        Database
+                        Total Available
                       </Text>
-                      <Link
-                        url="https://www.prisma.io/"
-                        target="_blank"
-                        removeUnderline
-                      >
-                        Prisma
-                      </Link>
-                    </InlineStack>
-                    <InlineStack align="space-between">
-                      <Text as="span" variant="bodyMd">
-                        Interface
+                      <Text as="span" variant="bodyMd" fontWeight="bold">
+                        {totalCount}
                       </Text>
-                      <span>
-                        <Link
-                          url="https://polaris.shopify.com"
-                          target="_blank"
-                          removeUnderline
-                        >
-                          Polaris
-                        </Link>
-                        {", "}
-                        <Link
-                          url="https://shopify.dev/docs/apps/tools/app-bridge"
-                          target="_blank"
-                          removeUnderline
-                        >
-                          App Bridge
-                        </Link>
-                      </span>
-                    </InlineStack>
-                    <InlineStack align="space-between">
-                      <Text as="span" variant="bodyMd">
-                        API
-                      </Text>
-                      <Link
-                        url="https://shopify.dev/docs/api/admin-graphql"
-                        target="_blank"
-                        removeUnderline
-                      >
-                        GraphQL API
-                      </Link>
                     </InlineStack>
                   </BlockStack>
                 </BlockStack>
               </Card>
+
               <Card>
                 <BlockStack gap="200">
                   <Text as="h2" variant="headingMd">
-                    Next steps
+                    Next Steps
                   </Text>
-                  <List>
-                    <List.Item>
-                      Build an{" "}
-                      <Link
-                        url="https://shopify.dev/docs/apps/getting-started/build-app-example"
-                        target="_blank"
-                        removeUnderline
-                      >
-                        {" "}
-                        example app
-                      </Link>{" "}
-                      to get started
-                    </List.Item>
-                    <List.Item>
-                      Explore Shopify’s API with{" "}
-                      <Link
-                        url="https://shopify.dev/docs/apps/tools/graphiql-admin-api"
-                        target="_blank"
-                        removeUnderline
-                      >
-                        GraphiQL
-                      </Link>
-                    </List.Item>
-                  </List>
+                  <Text as="p" variant="bodySm" tone="subdued">
+                    After selecting your badges:
+                  </Text>
+                  <BlockStack gap="100">
+                    <Text as="p" variant="bodySm">
+                      1. Click Save to save your selection
+                    </Text>
+                    <Text as="p" variant="bodySm">
+                      2. Go to Settings to customize size and alignment
+                    </Text>
+                    <Text as="p" variant="bodySm">
+                      3. Follow the Instructions to add badges to your theme
+                    </Text>
+                  </BlockStack>
                 </BlockStack>
               </Card>
             </BlockStack>

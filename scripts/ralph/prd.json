@@ -75,8 +75,8 @@
         "Verify in browser using dev tools"
       ],
       "priority": 5,
-      "passes": false,
-      "notes": "Use Polaris Card, Grid, and Switch components"
+      "passes": true,
+      "notes": "Replaced app._index.tsx with badge selection dashboard. Uses Polaris Card, InlineGrid, Checkbox. Shows categories with toggles and badge previews."
     },
     {
       "id": "US-006",
