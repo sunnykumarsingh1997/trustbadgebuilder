@@ -202,8 +202,8 @@
         "npm run typecheck passes"
       ],
       "priority": 13,
-      "passes": false,
-      "notes": "Clean up all shop-specific data"
+      "passes": true,
+      "notes": "Enhanced uninstall webhook to delete metafields before session. Queries and deletes all trust-badge-builder namespace metafields."
     },
     {
       "id": "US-014",
