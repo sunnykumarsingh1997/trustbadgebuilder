@@ -28,8 +28,8 @@
         "npm run typecheck passes"
       ],
       "priority": 2,
-      "passes": false,
-      "notes": "Follow Shopify's authentication best practices"
+      "passes": true,
+      "notes": "Already implemented by Shopify Remix template. Uses @shopify/shopify-app-remix with unstable_newEmbeddedAuthStrategy for session tokens."
     },
     {
       "id": "US-003",

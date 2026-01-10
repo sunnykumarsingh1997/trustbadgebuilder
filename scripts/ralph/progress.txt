@@ -37,3 +37,26 @@
 - Project structure follows standard Shopify Remix template
 
 **Status**: COMPLETE
+
+---
+
+## Iteration 2026-01-10 - US-002
+**Story**: Set up OAuth and session token authentication
+
+**What was implemented**:
+- Verified OAuth flow already implemented by template (auth.login/route.tsx, auth.$.tsx)
+- Session tokens enabled via `unstable_newEmbeddedAuthStrategy: true`
+- Embedded app configured with `AppProvider isEmbeddedApp`
+- Session storage using Prisma (PrismaSessionStorage)
+
+**Key files**:
+- `app/shopify.server.ts` - Main Shopify config with OAuth and session token settings
+- `app/routes/auth.login/route.tsx` - Login page
+- `app/routes/auth.$.tsx` - OAuth callback handler
+- `app/routes/app.tsx` - Embedded app wrapper with authentication
+
+**Verification**:
+- `npm run typecheck` passes
+- All authentication components present and configured
+
+**Status**: COMPLETE (provided by template)
