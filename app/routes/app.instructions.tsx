@@ -18,7 +18,7 @@ import {
   CheckCircleIcon,
   ChevronRightIcon,
 } from "@shopify/polaris-icons";
-import { TitleBar, useAppBridge } from "@shopify/app-bridge-react";
+import { TitleBar } from "@shopify/app-bridge-react";
 import { authenticate } from "../shopify.server";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
@@ -89,7 +89,6 @@ function Step({ number, title, description, children }: StepProps) {
 
 export default function Instructions() {
   const { shopDomain } = useLoaderData<typeof loader>();
-  const shopify = useAppBridge();
 
   const handleOpenThemeEditor = () => {
     // Open theme editor in a new tab using App Bridge navigation

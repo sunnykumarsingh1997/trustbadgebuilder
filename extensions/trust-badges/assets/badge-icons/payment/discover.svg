@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 32" fill="none">
-  <rect width="48" height="32" rx="4" fill="#F5F5F5"/>
-  <path d="M0 16C0 20.4 3.6 24 8 24H40C44.4 24 48 20.4 48 16V32H0V16Z" fill="#F47216"/>
-  <circle cx="30" cy="14" r="6" fill="#F47216"/>
-  <text x="7" y="17" font-family="Arial" font-size="7" font-weight="bold" fill="#231F20">DISCOVER</text>
-</svg>

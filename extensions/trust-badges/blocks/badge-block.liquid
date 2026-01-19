@@ -41,13 +41,28 @@
     <p class="trust-badges-heading">{{ block.settings.heading }}</p>
   {% endif %}
 
+  {% comment %} Calculate image dimensions based on size setting {% endcomment %}
+  {%- case badge_size -%}
+    {%- when 'small' -%}
+      {%- assign img_width = 32 -%}
+      {%- assign img_height = 32 -%}
+    {%- when 'large' -%}
+      {%- assign img_width = 64 -%}
+      {%- assign img_height = 64 -%}
+    {%- else -%}
+      {%- assign img_width = 48 -%}
+      {%- assign img_height = 48 -%}
+  {%- endcase -%}
+
   {% comment %} Render payment badges {% endcomment %}
   {%- for badge in payment_badges -%}
     {%- if enabled_badges contains badge -%}
       <div class="trust-badge-item trust-badge-item--{{ badge_size }}">
         <img
-          src="{{ badge | prepend: 'badge-icons/payment/' | append: '.svg' | asset_url }}"
+          src="{{ badge | prepend: 'badge-payment-' | append: '.png' | asset_url }}"
           alt="{{ badge | replace: '-', ' ' | capitalize }}"
+          width="{{ img_width }}"
+          height="{{ img_height }}"
           loading="lazy"
         >
       </div>
@@ -59,8 +74,10 @@
     {%- if enabled_badges contains badge -%}
       <div class="trust-badge-item trust-badge-item--{{ badge_size }}">
         <img
-          src="{{ badge | prepend: 'badge-icons/trust/' | append: '.svg' | asset_url }}"
+          src="{{ badge | prepend: 'badge-trust-' | append: '.png' | asset_url }}"
           alt="{{ badge | replace: '-', ' ' | capitalize }}"
+          width="{{ img_width }}"
+          height="{{ img_height }}"
           loading="lazy"
         >
       </div>
@@ -72,8 +89,10 @@
     {%- if enabled_badges contains badge -%}
       <div class="trust-badge-item trust-badge-item--{{ badge_size }}">
         <img
-          src="{{ badge | prepend: 'badge-icons/guarantee/' | append: '.svg' | asset_url }}"
+          src="{{ badge | prepend: 'badge-guarantee-' | append: '.png' | asset_url }}"
           alt="{{ badge | replace: '-', ' ' | capitalize }}"
+          width="{{ img_width }}"
+          height="{{ img_height }}"
           loading="lazy"
         >
       </div>
@@ -81,7 +100,7 @@
   {%- endfor -%}
 
   {% comment %} Show placeholder if no badges enabled {% endcomment %}
-  {%- if enabled_badges == blank or enabled_badges == '[]' -%}
+  {%- if enabled_badges == blank or enabled_badges == '[]' or enabled_badges.size == 0 -%}
     <p style="color: #999; font-size: 14px;">
       Configure your trust badges in the app to display them here.
     </p>
@@ -90,19 +109,19 @@
 
 {% schema %}
 {
-  "name": "t:blocks.badge_block.name",
+  "name": "Trust Badges",
   "target": "section",
   "settings": [
     {
       "type": "checkbox",
       "id": "show_heading",
-      "label": "t:blocks.badge_block.settings.show_heading.label",
+      "label": "Show heading",
       "default": false
     },
     {
       "type": "text",
       "id": "heading",
-      "label": "t:blocks.badge_block.settings.heading.label",
+      "label": "Heading text",
       "default": "Trusted & Secure"
     }
   ]

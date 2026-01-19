@@ -19,7 +19,30 @@
       "Bash(git rm:*)",
       "Bash(git commit -m \"$\\(cat <<''EOF''\nfeat\\(US-001\\): Initialize Shopify app with Remix template\n\n- Scaffolded Shopify app using official Remix template\n- Configured app.toml with scopes: read_themes, write_own_merchant_installed_app_data\n- Updated package.json with app name and typecheck script\n- Added Ralph automation scripts for PRD implementation\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>\nEOF\n\\)\")",
       "Bash(git commit -m \"$\\(cat <<''EOF''\ndocs: Update PRD and progress log for US-001\n\n- Mark US-001 as passed in prd.json\n- Document codebase patterns discovered\n- Add iteration log with implementation details\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>\nEOF\n\\)\")",
-      "Bash(git commit:*)"
+      "Bash(git commit:*)",
+      "Bash(npm run build:*)",
+      "Bash(netstat:*)",
+      "Bash(findstr:*)",
+      "Bash(taskkill:*)",
+      "Bash(xcopy:*)",
+      "Bash(dir \"C:\\\\Users\\\\isunn\\\\OneDrive\\\\문서\\\\13 claude code\\\\jan\\\\trustbadgebuilder\\\\public\" //s //b)",
+      "Bash(pip install:*)",
+      "Bash(python -m pip install:*)",
+      "Bash(python split_icons.py:*)",
+      "Bash(cd C:UsersisunnOneDrive文서13 claude codejantrustbadgebuilder)",
+      "Bash(npm run:*)",
+      "Bash(ls -la \"C:\\\\Users\\\\isunn\\\\OneDrive\\\\文档\\\\13 claude code\\\\jan\\\\trustbadgebuilder\\\\app\\\\routes\"\" 2>/dev/null || echo \"Directory not found \")",
+      "Bash(cd:*)",
+      "Bash(grep:*)",
+      "Bash(cat:*)",
+      "Bash(for f in badge-icons/payment/*.png)",
+      "Bash(done)",
+      "Bash(for f in badge-icons/trust/*.png)",
+      "Bash(for f in badge-icons/guarantee/*.png)",
+      "Bash(ls:*)",
+      "Bash(find:*)",
+      "WebSearch",
+      "WebFetch(domain:shopify.dev)"
     ]
   }
 }

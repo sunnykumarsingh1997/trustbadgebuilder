@@ -25,21 +25,20 @@ import {
   getBadgesByCategory,
   type Badge,
 } from "../data/badges";
-import type { BadgeConfiguration } from "./api.badges";
 import type { action as badgesAction } from "./api.badges";
-import { PLANS, type PlanName } from "../data/billing";
+import type { PlanName } from "../data/billing";
 
 const FREE_BADGE_LIMIT = 5;
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { admin } = await authenticate.admin(request);
 
-  // Fetch configuration from metafields and subscription via GraphQL
+  // Fetch configuration from shop metafields and subscription via GraphQL
   try {
     const response = await admin.graphql(
       `#graphql
         query GetBadgeConfigAndPlan {
-          currentAppInstallation {
+          shop {
             metafields(first: 10, namespace: "trust-badge-builder") {
               edges {
                 node {
@@ -61,7 +60,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 
     const responseJson = await response.json();
     const metafields =
-      responseJson.data?.currentAppInstallation?.metafields?.edges || [];
+      responseJson.data?.shop?.metafields?.edges || [];
 
     let enabledBadges: string[] = [];
 
@@ -385,9 +384,19 @@ export default function Index() {
                     <Text as="h2" variant="headingMd">
                       Badge Selection
                     </Text>
-                    <PolarisBadge tone={isFreeUser ? "info" : "success"}>
-                      {`${currentPlan.charAt(0).toUpperCase()}${currentPlan.slice(1)} Plan`}
-                    </PolarisBadge>
+                    <InlineStack gap="200">
+                      <PolarisBadge tone={isFreeUser ? "info" : "success"}>
+                        {`${currentPlan.charAt(0).toUpperCase()}${currentPlan.slice(1)} Plan`}
+                      </PolarisBadge>
+                      <Button
+                        variant="primary"
+                        onClick={handleSave}
+                        disabled={!hasChanges || isLoading}
+                        loading={isLoading}
+                      >
+                        Save
+                      </Button>
+                    </InlineStack>
                   </InlineStack>
                   <Text as="p" variant="bodyMd">
                     Select the trust badges you want to display on your store.

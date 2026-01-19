@@ -18,7 +18,7 @@ import {
 } from "@shopify/polaris";
 import { TitleBar, useAppBridge } from "@shopify/app-bridge-react";
 import { authenticate } from "../shopify.server";
-import type { BadgeSettings } from "./api.badges";
+import type { BadgeSettings } from "../data/badges";
 import type { action as badgesAction } from "./api.badges";
 
 const DEFAULT_SETTINGS: BadgeSettings = {
@@ -30,12 +30,12 @@ const DEFAULT_SETTINGS: BadgeSettings = {
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { admin } = await authenticate.admin(request);
 
-  // Fetch current settings and plan from metafields
+  // Fetch current settings and plan from shop metafields
   try {
     const response = await admin.graphql(
       `#graphql
         query GetSettingsAndPlan {
-          currentAppInstallation {
+          shop {
             metafields(first: 10, namespace: "trust-badge-builder") {
               edges {
                 node {
@@ -57,7 +57,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 
     const responseJson = await response.json();
     const metafields =
-      responseJson.data?.currentAppInstallation?.metafields?.edges || [];
+      responseJson.data?.shop?.metafields?.edges || [];
 
     let settings: BadgeSettings = { ...DEFAULT_SETTINGS };
 
@@ -207,7 +207,17 @@ export default function Settings() {
             <BlockStack gap="400">
               {hasChanges && (
                 <Banner tone="warning">
-                  <p>You have unsaved changes.</p>
+                  <InlineStack align="space-between" blockAlign="center">
+                    <p>You have unsaved changes.</p>
+                    <Button
+                      variant="primary"
+                      onClick={handleSave}
+                      disabled={isLoading}
+                      loading={isLoading}
+                    >
+                      Save
+                    </Button>
+                  </InlineStack>
                 </Banner>
               )}
 

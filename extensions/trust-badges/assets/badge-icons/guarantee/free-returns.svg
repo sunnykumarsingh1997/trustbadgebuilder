@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
-  <circle cx="24" cy="24" r="22" fill="#6366F1" stroke="#4F46E5" stroke-width="2"/>
-  <rect x="14" y="14" width="20" height="16" rx="2" fill="white"/>
-  <path d="M18 30V36L24 33L30 36V30" fill="white" stroke="white" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M28 20L24 24L20 20" stroke="#4F46E5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M24 24V18" stroke="#4F46E5" stroke-width="2" stroke-linecap="round"/>
-  <text x="24" y="44" text-anchor="middle" font-family="Arial" font-size="5" font-weight="bold" fill="white">FREE RETURNS</text>
-</svg>

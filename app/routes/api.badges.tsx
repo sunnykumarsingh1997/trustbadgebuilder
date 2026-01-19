@@ -1,24 +1,18 @@
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
 import { json } from "@remix-run/node";
 import { authenticate } from "../shopify.server";
-import { allBadges, type Badge } from "../data/badges";
+import {
+  allBadges,
+  type Badge,
+  type BadgeSettings,
+  type BadgeConfiguration,
+} from "../data/badges";
 import type { PlanName } from "../data/billing";
 
 const METAFIELD_NAMESPACE = "trust-badge-builder";
 const ENABLED_BADGES_KEY = "enabled_badges";
 const SETTINGS_KEY = "settings";
 const FREE_BADGE_LIMIT = 5;
-
-export interface BadgeSettings {
-  size: "small" | "medium" | "large";
-  alignment: "left" | "center" | "right";
-  spacing: number;
-}
-
-export interface BadgeConfiguration {
-  enabledBadges: string[];
-  settings: BadgeSettings;
-}
 
 const DEFAULT_SETTINGS: BadgeSettings = {
   size: "medium",
@@ -31,11 +25,11 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { admin } = await authenticate.admin(request);
 
   try {
-    // Query app-owned metafields
+    // Query shop metafields (accessible in Liquid templates)
     const response = await admin.graphql(
       `#graphql
         query GetBadgeConfig {
-          currentAppInstallation {
+          shop {
             metafields(first: 10, namespace: "${METAFIELD_NAMESPACE}") {
               edges {
                 node {
@@ -52,7 +46,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 
     const responseJson = await response.json();
     const metafields =
-      responseJson.data?.currentAppInstallation?.metafields?.edges || [];
+      responseJson.data?.shop?.metafields?.edges || [];
 
     let enabledBadges: string[] = [];
     let settings: BadgeSettings = { ...DEFAULT_SETTINGS };
@@ -195,7 +189,24 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       return json({ success: false, error: "No data to save" });
     }
 
-    // Save to app-owned metafields
+    // Get the shop ID to store metafields on the shop (accessible in Liquid)
+    const shopResponse = await admin.graphql(
+      `#graphql
+        query GetShopId {
+          shop {
+            id
+          }
+        }
+      `,
+    );
+    const shopJson = await shopResponse.json();
+    const shopId = shopJson.data?.shop?.id;
+
+    if (!shopId) {
+      return json({ success: false, error: "Could not get shop ID" });
+    }
+
+    // Save metafields to the shop (accessible via shop.metafields in Liquid)
     const response = await admin.graphql(
       `#graphql
         mutation SetBadgeConfig($metafields: [MetafieldsSetInput!]!) {
@@ -215,7 +226,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
         variables: {
           metafields: metafieldsInput.map((mf) => ({
             ...mf,
-            ownerId: "gid://shopify/CurrentAppInstallation/1",
+            ownerId: shopId,
           })),
         },
       },
